@@ -6,6 +6,14 @@
    For every release: add an entry here, then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    "version": "11.3.0",
+    "date": "2026-12-06",
+    "title": "Search lands on the exact term; change chapters in full screen",
+    "items": [
+      { "type": "feature", "text": "In full screen, round ‹ › buttons beside the exit button take you to the previous or next chapter without leaving full screen. On a keyboard, [ and ] do the same. Search results for a vocabulary term or concept now open Quick review at that exact term, highlighted for a moment, instead of at the top of the chapter." }
+    ]
+  },
+  {
     "version": "11.2.0",
     "date": "2026-12-06",
     "title": "Easier getting around",
