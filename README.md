@@ -71,6 +71,6 @@ There is no build step and no dependencies. To preview locally, run `python3 -m 
 
 ## Attribution
 
-App created by Isabella Navarro, MD. Latest version November 2026. isaymotion@gmail.com
+App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
 
 An independent study aid for psychiatry residents built from Shea, Psychiatric Interviewing: The Art of Understanding, 3rd edition. Not affiliated with or endorsed by the author or publisher. For education only; not clinical guidance. All patient statements, cases and names are composed for teaching; they are not transcripts from the book.
