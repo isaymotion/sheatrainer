@@ -6,6 +6,14 @@
    For every release: add an entry here, then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '11.5.1',
+    date: '2026-12-15',
+    title: 'Clearer flashcard count on Home',
+    items: [
+      { type: 'update', text: "Today's review on Home now shows cards due for review and new cards separately (for example, 0 due · 385 new), like the other study apps." }
+    ]
+  },
+  {
     version: '11.5.0',
     date: '2026-12-15',
     title: 'Easier navigation',

@@ -1035,6 +1035,11 @@
     chapters().forEach(function (c) { (c.glossary || []).forEach(function (g) { var e = cardEntry(c.id + ':' + g.term); if (!e || e.due <= eod) n++; }); });
     return n;
   }
+  function cardsSplitToday() {  // reviews due by end of today vs cards never studied (shown apart, like Kaplan)
+    var eod = endOfDay(0), r = { due: 0, fresh: 0 };
+    chapters().forEach(function (c) { (c.glossary || []).forEach(function (g) { var e = cardEntry(c.id + ':' + g.term); if (!e) r.fresh++; else if (e.due <= eod) r.due++; }); });
+    return r;
+  }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   VIEWS.home = function () {
     var pool = allPractice(), chs = chapters();
@@ -1046,7 +1051,7 @@
     var guideN = chs.filter(function (c) { return guideFor(c.id); }).length;
     var bm = Object.keys(prog.bookmarks || {}).length;
     var hasTl = !!(TR.tagalogSims || TR.tagalogPractice || tagalogDrills().length);
-    var due = cardsDueToday(), deck = cardDeck('all').length;
+    var split = cardsSplitToday(), deck = cardDeck('all').length;
     var w = CHANGELOG[0];
     function mode(href, c, title, meta) {
       return '<a class="hub hub--mode" style="--c:' + c + '" href="' + href + '"><span class="hub__t"><span class="hub__dot" aria-hidden="true"></span>' + esc(title) + '</span><span class="hub__m">' + esc(meta) + '</span></a>';
@@ -1067,7 +1072,7 @@
     }
     html += '<div class="duo">' +
       '<a class="duo__card" href="#/cards/all"><span class="duo__k">' + (deck ? 'Today’s review' : 'Flashcards') + '</span>' +
-        (deck ? '<span class="duo__v"><b>' + due + '</b> due</span><span class="duo__s">Shea’s vocabulary, spaced over time</span>' : '<span class="duo__s">Shea’s vocabulary, chapter by chapter</span>') + '</a>' +
+        (deck ? '<span class="duo__v"><b>' + split.due + '</b> due · <b>' + split.fresh + '</b> new</span><span class="duo__s">Shea’s vocabulary, spaced over time</span>' : '<span class="duo__s">Shea’s vocabulary, chapter by chapter</span>') + '</a>' +
       (item ? '<div class="duo__card duo__card--moment"><a class="duo__link" href="#/practice/' + esc(item._ch.id) + '/' + esc(item.id) + '"><span class="duo__k">A moment to try</span><span class="duo__t">' + esc(item.skill) + '</span><span class="duo__s">Chapter ' + item._ch.num + '</span></a>' +
         '<button type="button" class="duo__more" data-action="moment-next" aria-label="Show another moment">Another</button></div>' : '') +
       '</div>' +
