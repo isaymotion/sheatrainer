@@ -172,7 +172,7 @@
     }
     var opts = document.querySelectorAll('[data-theme-opt]');
     for (var i = 0; i < opts.length; i++) opts[i].setAttribute('aria-pressed', opts[i].getAttribute('data-theme-opt') === mode ? 'true' : 'false');
-    var radios = document.querySelectorAll('input[name="theme"]');   // the Theme segment on the About page
+    var radios = document.querySelectorAll('input[name="theme"],input[name="panelTheme"]');   // Theme segments: About page and Display sheet
     for (var j = 0; j < radios.length; j++) radios[j].checked = radios[j].value === mode;
   }
   function setTheme(mode) {
@@ -220,16 +220,24 @@
     document.body.appendChild(panel);
     function build() {
       var cur = String(store.get('textSize', '100'));
-      panel.setAttribute('aria-label', t('textsize.title'));
-      panel.innerHTML = '<p class="text-size-panel__title">' + esc(t('textsize.title')) + '</p><div class="seg">' + TEXT_SIZES.map(function (z, i) {
+      var th = getTheme();
+      panel.setAttribute('aria-label', t('display.title'));
+      panel.innerHTML = '<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head"><h2 class="sheet__title">' + esc(t('display.title')) + '</h2><button type="button" class="btn sheet__done" data-close-panel>' + esc(t('display.done')) + '</button></div>' +
+        '<p class="text-size-panel__title">' + esc(t('textsize.title')) + '</p><div class="seg">' + TEXT_SIZES.map(function (z, i) {
         return '<label><input type="radio" name="textSize" value="' + z[0] + '"' + (cur === z[0] ? ' checked' : '') + '><span style="font-size:' + (0.82 + i * 0.1).toFixed(2) + 'rem">' + esc(t(z[1])) + '</span></label>';
+      }).join('') + '</div>' +
+        '<p class="text-size-panel__title">' + esc(t('theme.title')) + '</p><div class="seg">' + ['auto', 'light', 'dark'].map(function (m) {
+        return '<label><input type="radio" name="panelTheme" value="' + m + '"' + (th === m ? ' checked' : '') + '><span>' + esc(t('theme.' + m)) + '</span></label>';
       }).join('') + '</div>' + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
     }
     function open() { build(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); var f = panel.querySelector('input:checked'); if (f) f.focus(); }
     function close() { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
     btn.addEventListener('click', function (e) { e.stopPropagation(); if (panel.hidden) open(); else close(); });
+    panel.addEventListener('click', function (e) { if (e.target.closest('[data-close-panel]')) { close(); btn.focus(); } });
+    window.openDisplayPanel = function () { setTimeout(open, 0); };
     panel.addEventListener('change', function (e) {
       if (e.target.name === 'skin' && window.Skins) Skins.set(e.target.value);
+      if (e.target.name === 'panelTheme') setTheme(e.target.value);
       if (e.target.name === 'textSize') { store.set('textSize', e.target.value); applyTextSize(e.target.value); syncSizeRadios(e.target.value); }
     });
     document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
@@ -311,6 +319,13 @@
   document.getElementById('nav-close').addEventListener('click', function () { closeDrawer(); if (menuBtn) menuBtn.focus(); });
   backdrop.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) { closeDrawer(); if (menuBtn) menuBtn.focus(); } });
+  sidenav.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-more]');
+    if (!m) return;
+    closeDrawer();
+    if (m.getAttribute('data-more') === 'display' && window.openDisplayPanel) window.openDisplayPanel();
+    if (m.getAttribute('data-more') === 'backup') { var bk = document.getElementById('backup'); if (bk) bk.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
   sidenav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) closeDrawer(); });
   /* ---------- Sidebar button: three views on iPad and desktop ----------
      Wide screens (sidebar docked, 1000px and up): sidebar shown -> sidebar hidden -> full screen -> shown.
@@ -484,7 +499,7 @@
     e.preventDefault();
     if (inFocus()) exitFocus();
     if (document.body.classList.contains('drawer-open') && typeof closeDrawer === 'function') closeDrawer();
-    q.focus(); if (q.select) q.select();
+    if (window.openSearch) window.openSearch(); else { q.focus(); if (q.select) q.select(); }
   });
 
   /* ---------- Recently opened: the last pages you visited, at the top of the sidebar ----------
@@ -554,7 +569,7 @@
     });
   }
   function currentKey() { var p = parts(); return p.length ? p[0] : 'home'; }
-  var TAB_OF = { quiz: 'practice', simulate: 'practice', drills: 'practice', cards: 'practice', tagalog: 'practice', bookmarks: 'progress' };   // routes that light up a tab-bar item
+  var TAB_OF = { quiz: 'practice', simulate: 'practice', drills: 'practice', cards: 'practice', tagalog: 'practice', bookmarks: 'progress' };   // learn (and #/learn/<id>) is its own tab: Chapters   // routes that light up a tab-bar item
   function buildNav() {
     var cur = location.hash || '#/';
     if (cur === '#') cur = '#/';
@@ -579,6 +594,10 @@
         return '<li><a class="nav-item" href="' + esc(a.href) + '" target="_blank" rel="noopener">' + icon('external') + '<span>' + esc(a.name) + '</span><span class="sr-only"> ' + esc(t('nav.newTab')) + '</span></a></li>';
       }).join('') + '</ul></div>';
     }
+    html += '<div class="nav-group nav-group--more"><ul>' +
+      '<li><button type="button" class="nav-item" data-more="display"><span class="nav-item__aa" aria-hidden="true">A<small>A</small></span><span>' + esc(t('more.display')) + '</span></button></li>' +
+      '<li><button type="button" class="nav-item" data-more="backup"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.backup')) + '</span></button></li>' +
+      '</ul></div>';
     document.getElementById('sidenav-body').innerHTML = html;
     var tabs = document.querySelectorAll('.tabbar [data-tab]');
     var key = currentKey();
@@ -687,15 +706,26 @@
       e.preventDefault();
       var items = suggestBox.querySelectorAll('.suggest__item');
       var target = sugIndex > -1 && items[sugIndex] ? items[sugIndex].getAttribute('href') : (qInput.value.trim() ? '#/search/' + encodeURIComponent(qInput.value.trim()) : null);
-      closeSuggest();
+      closeSuggest(); closeSearch();
       if (target) { if (location.hash === target) route(); else location.hash = target; qInput.blur(); }
     }
   });
   suggestBox.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  suggestBox.addEventListener('click', function (e) { if (e.target.closest('a')) closeSearch(); });
+  /* Phones: the search field lives behind the top bar's search icon and opens full screen (body.search-open) */
+  function isPhone() { return window.matchMedia('(max-width: 720px)').matches; }
+  function openSearch() { document.body.classList.add('search-open'); qInput.focus(); if (qInput.value.trim()) openSuggest(qInput.value); }
+  function closeSearch() { if (document.body.classList.contains('search-open')) document.body.classList.remove('search-open'); }
+  window.openSearch = function () { if (isPhone()) openSearch(); else { qInput.focus(); qInput.select(); } };
+  var searchBtn = document.getElementById('search-btn'), searchCancel = document.getElementById('search-cancel');
+  if (searchBtn) searchBtn.addEventListener('click', function () { openSearch(); });
+  if (searchCancel) searchCancel.addEventListener('click', function () { qInput.value = ''; closeSuggest(); closeSearch(); if (searchBtn) searchBtn.focus(); });
+  qInput.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSearch(); });
+  window.addEventListener('hashchange', closeSearch);
   qInput.addEventListener('blur', function () { setTimeout(closeSuggest, 120); });
   document.addEventListener('keydown', function (e) {
     var inField = !!(e.target.matches && e.target.matches('input, textarea, select'));
-    if ((e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !inField) || ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey) && !e.altKey)) { e.preventDefault(); closeDrawer(); qInput.focus(); qInput.select(); }
+    if ((e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !inField) || ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey) && !e.altKey)) { e.preventDefault(); closeDrawer(); window.openSearch(); }
   });
 
   /* ===== Views ===== */
@@ -969,73 +999,114 @@
     return '<button type="button" class="' + cls + '" disabled>' + label +
       '<span class="verdict">' + (state.chosen === idx ? 'Your choice: ' : '') + VERDICT[o.v] + '</span><span class="why">' + esc(o.w) + '</span></button>';
   }
-  function chapterRow(c, meta) {
-    return '<li><a class="row" href="#/learn/' + c.id + '"><span class="row__num">' + c.num + '</span><span><h3>' + esc(c.title) + '</h3><p>' + esc(c.sub) + '</p></span><span class="row__meta">' + meta + '</span></a></li>';
+  function chapterRow(c, meta, bar) {
+    return '<li><a class="row" href="#/learn/' + c.id + '"><span class="row__num">' + c.num + '</span><span><h3>' + esc(c.title) + '</h3><p>' + esc(c.sub) + '</p>' + (bar || '') + '</span><span class="row__meta">' + meta + '</span></a></li>';
   }
   function lockedRow(num, title) {
     return '<li><span class="row is-locked" aria-disabled="true"><span class="row__num">' + num + '</span><span><h3>' + esc(title) + '</h3></span><span class="row__meta">Coming soon</span></span></li>';
   }
   function notFound() { pageTitle = t('notfound.title'); return missingView(); }
 
-  /* Home */
+  /* Home: a hub (Dec 2026 navigation refresh). Counts come from window.TRAINER at runtime. */
   TITLES.home = '';
-  VIEWS.home = function () {
-    var pool = allPractice();
-    var item = pool[Math.floor(Math.random() * pool.length)];
-    session.hero = { item: item, opts: shuffle(item.opts), answered: null };
-    var progressCount = Object.keys(prog.practice).length;
-    var partLists = bookParts().map(function (p) {
-      var items = p.chapters.map(function (c) {
-        var done = (c.practice || []).filter(function (it) { return prog.practice[it.id]; }).length;
-        return chapterRow(c, (c.practice || []).length ? done + '/' + c.practice.length + ' practiced' : (guideFor(c.id) ? 'Study guide' : ''));
-      }).join('');
-      return '<h2 class="home__h home__part">Part ' + esc(p.numeral) + '  ' + esc(p.title) + '</h2><ul class="rows">' + items + '</ul>';
-    }).join('');
-    return '<section class="hero"><div class="wrap hero__inner hero--shea">' +
-        '<div><h1>What would you say next?</h1>' +
-        '<p class="hero__lead">Practice the moment-to-moment choices that help patients feel safe enough to tell you the truth. The sunflower turns toward you as the patient engages.</p>' +
-        '<p><a class="btn btn--solid" href="#/practice/all">Response practice</a> <a class="btn" href="#/learn">Study guides</a></p></div>' +
-        '<figure class="hero-flower">' + flowerSVG(45) + '<figcaption>Blending: how engaged this patient feels with you right now.</figcaption></figure>' +
-      '</div></section>' +
-      '<div class="wrap home">' + whatsNewTeaser() +
-        '<div class="card moment" id="hero-item" aria-live="polite">' + heroHTML() + '</div>' +
-        '<h2 class="home__h">Ways to practice</h2><div class="cards">' +
-          '<a class="card tile" href="#/practice/all">' + icon('chat', 'tile__ico') + '<h3>Response practice</h3><p>One patient statement, three possible replies. Learn why each works or backfires.</p></a>' +
-          '<a class="card tile" href="#/simulate">' + icon('users', 'tile__ico') + '<h3>Simulated interviews</h3><p>Branching cases where every choice moves engagement and the database you gather.</p></a>' +
-          '<a class="card tile" href="#/drills">' + icon('target', 'tile__ico') + '<h3>Technique drills</h3><p>Name the technique, symptom, or pattern: question types, gates, validity techniques, delusions, first-rank symptoms, personality probes.</p></a>' +
-          '<a class="card tile" href="#/cards/all">' + icon('cards', 'tile__ico') + '<h3>Flashcards</h3><p>Shea\'s vocabulary, chapter by chapter.</p></a>' +
-        '</div>' +
-        '<p class="muted home__count">' + progressCount + ' of ' + pool.length + ' practice items answered so far.</p>' + partLists +
-      '</div>';
-  };
-  AFTER.home = function () { setFlower(main.querySelector('.hero-flower [data-flower]'), 45); };
-  function whatsNewTeaser() {
-    var w = CHANGELOG[0];
-    if (!w) return '';
-    return '<a class="card news-strip" href="#/whats-new"><span class="badge" data-badge="news" hidden></span><strong>' + esc(t('nav.whatsNew')) + '</strong>' +
-      '<span class="muted">' + esc(w.teaser ? w.teaser : tf('home.latest', { title: w.title, version: w.version })) + '</span><span class="news-strip__more">See what\'s new</span></a>';
+  function chapterProgress(c) {
+    var items = c.practice || [], done = items.filter(function (it) { return prog.practice[it.id]; }).length;
+    return { done: done, total: items.length };
   }
-  function heroHTML() {
-    var h = session.hero, it = h.item;
-    var html = '<div class="hrow"><div class="skill">' + esc(it.skill) + '</div><span class="spacer"></span><span class="counter">Chapter ' + it._ch.num + '</span></div>' +
-      '<p class="context">' + esc(it.ctx) + '</p>' + speech(it.p) + cue(it.cue) +
-      '<p class="prompt">Choose your response.</p><div class="options">' +
-      h.opts.map(function (o, i) { return optionHTML(o, i, h.answered); }).join('') + '</div>';
-    if (h.answered) {
-      html += '<div class="hrow mt-1"><button type="button" class="btn btn--solid" data-action="hero-next">Try another moment</button><a class="btn" href="#/practice/' + it._ch.id + '">More from Chapter ' + it._ch.num + '</a></div>';
+  function lastOpenedChapter() {   // from the sidebar's "Recently opened" list (kept on this device)
+    var list = store.get('recentPages', []);
+    if (!Array.isArray(list)) return null;
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i] && /^#\/(?:learn|practice|quiz|cards)\/([^\/?]+)/.exec(String(list[i].h || ''));
+      var c = m && m[1] !== 'all' ? chapterById(m[1]) : null;
+      if (c) return c;
     }
-    return html;
+    return null;
   }
+  function currentChapter() {   // last opened chapter if it still has unpracticed items, else the first that has
+    var all = chapters(), last = lastOpenedChapter(), i;
+    function open(c) { var p = chapterProgress(c); return p.done < p.total; }
+    if (last && open(last)) return last;
+    for (i = 0; i < all.length; i++) if (open(all[i])) return all[i];
+    return last || all[0] || null;
+  }
+  function cardsDueToday() {   // same count as the Progress page: due by end of today, including new cards
+    var eod = endOfDay(0), n = 0;
+    chapters().forEach(function (c) { (c.glossary || []).forEach(function (g) { var e = cardEntry(c.id + ':' + g.term); if (!e || e.due <= eod) n++; }); });
+    return n;
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  VIEWS.home = function () {
+    var pool = allPractice(), chs = chapters();
+    var item = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    var answered = Object.keys(prog.practice).length;
+    var cur = currentChapter(), cp = cur ? chapterProgress(cur) : { done: 0, total: 0 };
+    var sims = simulations().length, drl = drills().length;
+    var quizCh = chs.filter(function (c) { return (c.quiz || []).length; }).length;
+    var guideN = chs.filter(function (c) { return guideFor(c.id); }).length;
+    var bm = Object.keys(prog.bookmarks || {}).length;
+    var hasTl = !!(TR.tagalogSims || TR.tagalogPractice || tagalogDrills().length);
+    var due = cardsDueToday(), deck = cardDeck('all').length;
+    var w = CHANGELOG[0];
+    function mode(href, c, title, meta) {
+      return '<a class="hub hub--mode" style="--c:' + c + '" href="' + href + '"><span class="hub__t"><span class="hub__dot" aria-hidden="true"></span>' + esc(title) + '</span><span class="hub__m">' + esc(meta) + '</span></a>';
+    }
+    function lib(href, ico, title, meta) {
+      return '<a class="hub hub--lib" href="' + href + '">' + icon(ico, 'hub__ico') + '<span class="hub__t">' + esc(title) + '</span><span class="hub__m">' + esc(meta) + '</span></a>';
+    }
+    var html = '<div class="wrap home2 home2--shea">' +
+      '<div class="home2__head"><div><p class="home2__eyebrow">Shea’s Psychiatric Interviewing · 3rd edition</p><h1 class="home2__h">What would you say next?</h1></div>' +
+        '<figure class="home2__fig" aria-hidden="true">' + flowerSVG(45) + '</figure></div>' +
+      '<button type="button" class="home2__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' + esc(t('search.placeholder')) + '</span></button>';
+    if (cur) {
+      html += '<section class="resume resume--card" aria-label="Continue chapter ' + cur.num + '"><span class="resume__k">Continue · Chapter ' + cur.num + '</span>' +
+        '<h2 class="resume__t">' + esc(cur.title) + '</h2>' +
+        '<span class="resume__m">' + esc(cur.sub || '') + (cp.total ? ' · ' + cp.done + '/' + cp.total + ' practiced' : '') + '</span>' +
+        (cp.total ? '<div class="resume__bar" aria-hidden="true"><span style="width:' + clamp(Math.round(cp.done / cp.total * 100)) + '%"></span></div>' : '') +
+        '<a class="btn btn--solid resume__btn" href="#/learn/' + esc(cur.id) + '">' + (cp.done ? 'Continue' : 'Start') + ' chapter ' + cur.num + '</a></section>';
+    }
+    html += '<div class="duo">' +
+      '<a class="duo__card" href="#/cards/all"><span class="duo__k">' + (deck ? 'Today’s review' : 'Flashcards') + '</span>' +
+        (deck ? '<span class="duo__v"><b>' + due + '</b> due</span><span class="duo__s">Shea’s vocabulary, spaced over time</span>' : '<span class="duo__s">Shea’s vocabulary, chapter by chapter</span>') + '</a>' +
+      (item ? '<div class="duo__card duo__card--moment"><a class="duo__link" href="#/practice/' + esc(item._ch.id) + '/' + esc(item.id) + '"><span class="duo__k">A moment to try</span><span class="duo__t">' + esc(item.skill) + '</span><span class="duo__s">Chapter ' + item._ch.num + '</span></a>' +
+        '<button type="button" class="duo__more" data-action="moment-next" aria-label="Show another moment">Another</button></div>' : '') +
+      '</div>' +
+      '<h2 class="home2__label">Ways to practice</h2><div class="hubs hubs--modes">' +
+        mode('#/practice/all', 'var(--m-resp)', 'Response practice', plural(pool.length, 'patient moment', 'patient moments')) +
+        mode('#/simulate', 'var(--m-sim)', 'Simulated interviews', plural(sims, 'branching case', 'branching cases')) +
+        mode('#/drills', 'var(--m-drill)', 'Technique drills', plural(drl, 'drill', 'drills')) +
+        mode('#/cards/all', 'var(--m-card)', 'Flashcards', 'Chapter by chapter') +
+        mode('#/quiz', 'var(--m-quiz)', 'Chapter quizzes', plural(quizCh, 'chapter', 'chapters')) +
+        (hasTl ? mode('#/tagalog', 'var(--m-tl)', 'Sa Tagalog', 'Sims and drills') : '') +
+      '</div>' +
+      '<h2 class="home2__label">Library</h2><div class="swipe">' +
+        lib('#/learn', 'book', 'Study guides', plural(guideN, 'chapter', 'chapters')) +
+        lib('#/bookmarks', 'bookmark', 'Bookmarks', bm ? bm + ' saved' : 'Nothing saved yet') +
+        lib('#/progress', 'chart', 'Progress', answered + ' of ' + pool.length + ' answered') +
+      '</div>';
+    if (w) {
+      html += '<a class="home2__news" href="#/whats-new">' + (unseenNews().length ? '<span class="home2__dot" aria-hidden="true"></span>' : '') +
+        '<span>' + esc(w.teaser ? w.teaser : tf('home.newIn', { title: w.title, version: w.version })) + '</span><span class="home2__see">' + esc(t('home.see')) + '</span></a>';
+    }
+    return html + '</div>';
+  };
+  AFTER.home = function () {
+    setFlower(main.querySelector('.home2__fig [data-flower]'), 45);
+    var sb = main.querySelector('[data-open-search]');
+    if (sb) sb.addEventListener('click', function () { if (window.openSearch) window.openSearch(); });
+  };
 
   /* Learn index (and #/learn/<chapter>[/<section>|/review]) */
-  TITLES.learn = 'Learn';
+  TITLES.learn = 'Chapters';
   VIEWS.learn = function (arg, sub) {
     if (arg) return VIEWS.chapter(arg, sub);
-    var html = '<div class="wrap page">' + head('Learn', 'Read each chapter\'s study guide, or review its key ideas, pocket card, and vocabulary.') + bookmarkTeaser();
+    var html = '<div class="wrap page">' + head('Chapters', 'Read each chapter\'s study guide, or review its key ideas, pocket card, and vocabulary.') + bookmarkTeaser();
     bookParts().forEach(function (p) {
       html += '<section class="learn-part" id="' + esc(p.id) + '"><h2>Part ' + esc(p.numeral) + '  ' + esc(p.title) + '</h2><p class="muted">' + esc(p.blurb || '') + '</p><ul class="rows">';
       p.chapters.forEach(function (c) {
-        html += chapterRow(c, guideFor(c.id) ? '<span class="tag">Study guide</span>' : (c.concepts || []).length + ' key ideas');
+        var cp = chapterProgress(c);
+        html += chapterRow(c, (cp.total ? '<span class="row__prog">' + cp.done + '/' + cp.total + ' practiced</span> ' : '') + (guideFor(c.id) ? '<span class="tag">Study guide</span>' : (c.concepts || []).length + ' key ideas'),
+          cp.total ? '<span class="row__bar" aria-hidden="true"><span style="width:' + clamp(Math.round(cp.done / cp.total * 100)) + '%"></span></span>' : '');
       });
       pendingChapters(p.id).forEach(function (c) { html += lockedRow(c[0], c[1]); });
       html += '</ul></section>';
@@ -1157,7 +1228,7 @@
     var guide = guideFor(id);
     var mode = guide && sub !== 'review' ? 'guide' : 'review';
     var prev = chapterByNum(c.num - 1), next = chapterByNum(c.num + 1);
-    var top = '<p class="crumb"><a href="#/learn">Learn</a> / Part ' + esc(c._part.numeral) + ', Chapter ' + c.num + '</p>' +
+    var top = '<p class="crumb"><a href="#/learn">Chapters</a> / Part ' + esc(c._part.numeral) + ', Chapter ' + c.num + '</p>' +
       head(esc(c.title), esc(c.summary),
         guide ? '<nav class="seg seg--links" aria-label="Chapter view"><a href="#/learn/' + c.id + '"' + (mode === 'guide' ? ' aria-current="page"' : '') + '>Study guide</a><a href="#/learn/' + c.id + '/review"' + (mode === 'review' ? ' aria-current="page"' : '') + '>Quick review</a></nav>' : '');
     var pager = '<div class="hrow pager">' + (prev ? '<a class="btn" href="#/learn/' + prev.id + '">Chapter ' + prev.num + ': ' + esc(prev.title) + '</a>' : '') + '<span class="spacer"></span>' +
@@ -1567,15 +1638,7 @@
     if (!el) return;
     var a = el.getAttribute('data-action');
 
-    if (a === 'pick' && session.hero && el.closest('#hero-item')) {
-      var h = session.hero, i = +el.getAttribute('data-i'), o = h.opts[i];
-      h.answered = { chosen: i };
-      prog.practice[h.item.id] = o.v; saveProg();
-      document.getElementById('hero-item').innerHTML = heroHTML();
-      setFlower(main.querySelector('.hero-flower [data-flower]'), o.v === 'best' ? 88 : o.v === 'ok' ? 60 : 18);
-      return;
-    }
-    if (a === 'hero-next') { route({ keepScroll: true }); return; }
+    if (a === 'moment-next') { route({ keepScroll: true }); return; }
 
     if (a === 'pick' && session.practice) {
       var s = session.practice, idx = +el.getAttribute('data-i'), opt = s.opts[idx];

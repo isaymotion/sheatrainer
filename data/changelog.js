@@ -6,6 +6,17 @@
    For every release: add an entry here, then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '11.5.0',
+    date: '2026-12-15',
+    title: 'Easier navigation',
+    items: [
+      { type: 'update', text: "A calmer top bar on phones: menu, back and forward, then Search and Aa. The Aa button is now Display: text size, light or dark theme, and colour themes all in one place." },
+      { type: 'update', text: "Search opens full screen on phones. Tap the magnifier (or the search bar on Home) and type; Cancel closes it. The / key still works on a keyboard." },
+      { type: 'update', text: "New bottom tabs: Home, Chapters, Practice, Progress and More. More opens the menu, with Display and Back up your data at the bottom." },
+      { type: 'update', text: "A new Home: continue your chapter, see how many flashcards are due, try one patient moment, and jump to any way of practising. The full chapter list is now on the Chapters tab, with your practice progress on each chapter." }
+    ]
+  },
+  {
     version: '11.4.0',
     date: '2026-12-15',
     title: 'Colour themes',
