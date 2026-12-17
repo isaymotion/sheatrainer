@@ -6,6 +6,16 @@
    For every release: add an entry here, then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '11.7.0',
+    date: '2026-12-18',
+    title: 'Section list beside the text',
+    items: [
+      { type: 'feature', text: 'In a study guide on a tablet held sideways or a computer (1100 px and wider), the Contents list now sits beside the text and marks the section you are reading. Before, it was beside the text only on large screens.' },
+      { type: 'feature', text: 'On phones and upright tablets, Contents is now a Jump to a section bar that stays under the top bar, slides away while you read down and comes back when you scroll up a little.' },
+      { type: 'feature', text: 'New choice under Aa: Section list. Choose Beside the text or Drop-down bar.' }
+    ]
+  },
+  {
     version: '11.6.0',
     date: '2026-12-17',
     title: 'Save the app for offline use',

@@ -1,7 +1,7 @@
 /* Offline support: network first, cached copy when offline. Bump VERSION on every publish.
    Cache names MUST start with this app's PREFIX: all isaymotion apps share one origin and one cache storage. */
 const PREFIX = 'sheatrainer-';
-const VERSION = PREFIX + '11.6.0';
+const VERSION = PREFIX + '11.7.0';
 const CORE = ['./js/offline.js', './offline-files.json', 
   './',
   './index.html',

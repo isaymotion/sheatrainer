@@ -341,21 +341,38 @@ dl.glossary dd{margin:2px 0 0;color:var(--ink-2)}
 .pager{margin-top:36px}
 
 /* Study guide */
-.guide-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start}
-.guide-side{position:sticky;top:calc(var(--top) + 16px);max-height:calc(100vh - var(--top) - 32px);overflow-y:auto}
-.toc summary{font-weight:700;cursor:pointer;padding:4px 0;list-style:none}
-.toc summary::-webkit-details-marker{display:none}
-.toc ol{list-style:none;margin:8px 0 16px;padding:0;border-left:2px solid var(--rule)}
-.toc li a{display:block;padding:6px 0 6px 13px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink-3);text-decoration:none;font-size:.92rem;line-height:1.35}
-.toc li a:hover{color:var(--ink);border-left-color:var(--accent)}
-.toc li a.marked::after{content:"";display:inline-block;width:.45rem;height:.45rem;margin-left:.4rem;border-radius:50%;background:var(--accent);vertical-align:middle}
-@media (max-width:1240px){
-  .guide-grid{grid-template-columns:minmax(0,1fr);gap:16px}
-  .guide-side{position:static;max-height:none}
-  .toc{border:1px solid var(--rule);border-radius:var(--r-md);padding:10px 16px;background:var(--surface)}
-  .toc summary::after{content:" \25BE";color:var(--ink-3)}
-  .toc[open] summary::after{content:" \25B4"}
+.guide-grid{display:block}
+.guide-side{display:none}
+.toc__title{margin:0 0 6px;font:700 .8rem/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol,.jumpnav ol{list-style:none;margin:8px 0 16px;padding:0;border-left:2px solid var(--rule)}
+.toc li a,.jumpnav li a{display:block;padding:6px 0 6px 13px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink-3);text-decoration:none;font-size:.92rem;line-height:1.35}
+.toc li a:hover,.jumpnav li a:hover{color:var(--ink);border-left-color:var(--accent)}
+.toc li a.is-current,.jumpnav li a.is-current{color:var(--ink);font-weight:700;border-left-color:var(--accent)}
+.toc li a.marked::after,.jumpnav li a.marked::after{content:"";display:inline-block;width:.45rem;height:.45rem;margin-left:.4rem;border-radius:50%;background:var(--accent);vertical-align:middle}
+.guide-sec{scroll-margin-top:calc(var(--top) + 76px)}
+/* Jump to a section: sticky drop-down bar under the top bar (narrow or upright screens, or Aa > Section list = Drop-down bar) */
+.jump{position:sticky;top:var(--top);z-index:20;margin:0 calc(-1*clamp(16px,4vw,32px)) 16px;padding:8px clamp(16px,4vw,32px);background:var(--paper);border-bottom:1px solid var(--rule);transition:transform .22s ease}
+.jump details{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md)}
+.jump summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 14px;cursor:pointer;font:700 .92rem/1.2 var(--sans);list-style:none}
+.jump summary::-webkit-details-marker{display:none}
+.jump__l::before{content:"";display:inline-block;width:0;height:0;border:5px solid transparent;border-left-color:currentColor;margin-right:6px;transition:transform .15s}
+.jump details[open] .jump__l::before{transform:rotate(90deg) translate(2px,-2px)}
+.jump__cur{font:600 .8rem/1 var(--sans);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.jump .jumpnav{max-height:55vh;overflow:auto;padding:0 14px 6px;border-top:1px solid var(--rule)}
+.jump .jumpnav p{margin:0 0 8px}
+/* hides on scroll down and returns on scroll up (same body class as the tab bar), unless open or focused */
+body.tabbar-hidden .jump:not(:focus-within):not(:has(details[open])){transform:translateY(-115%);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.jump{transition:none}}
+@media print{.jump,.guide-side{display:none !important}.jump{transform:none}}
+/* Section list beside the text: wide landscape screens, unless Aa > Section list is "Drop-down bar" */
+@media (min-width:1100px) and (orientation:landscape),(min-width:1280px){
+  html:not([data-secnav="bar"]) .jump{display:none}
+  html:not([data-secnav="bar"]) .guide-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
+  html:not([data-secnav="bar"]) .guide-side{display:block;position:sticky;top:calc(var(--top) + 16px);max-height:calc(100vh - var(--top) - 32px);overflow-y:auto}
+  html:not([data-secnav="bar"]) .guide-sec{scroll-margin-top:calc(var(--top) + 16px)}
 }
+@media (min-width:1280px){html:not([data-secnav="bar"]) .guide-grid{grid-template-columns:232px minmax(0,1fr);gap:36px}}
+@media (max-width:1240px){html[data-secnav="bar"] .guide-main{max-width:800px}}
 .guide-main{max-width:var(--measure);min-width:0;font:400 1.06rem/1.7 var(--serif)}
 .guide-main p{margin:0 0 1em}
 .guide-main h2{font:700 1.3rem/1.25 var(--sans);letter-spacing:-.01em}
@@ -498,7 +515,8 @@ html.focus-mode .nav-backdrop,
 html.focus-mode .tabbar,
 html.focus-mode .toc-mobile,
 html.focus-mode .guide > .toc,
-html.focus-mode .guide-side { display: none !important; }
+html.focus-mode .guide-side,
+html.focus-mode .jump { display: none !important; }
 html.focus-mode .guide,
 html.focus-mode .guide-grid { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
 html.focus-mode { --wrap: none; --measure: none; }   /* full screen: the page uses the whole width */

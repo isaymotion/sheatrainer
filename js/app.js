@@ -200,6 +200,10 @@
   setTopVar();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setTopVar);
 
+  /* ===== Section list placement (Aa panel): 'side' (default) or 'bar' ===== */
+  function applySecNav() { if (store.get('secNav', 'side') === 'bar') document.documentElement.setAttribute('data-secnav', 'bar'); else document.documentElement.removeAttribute('data-secnav'); }
+  applySecNav();
+
   /* ===== Text size (Aa panel) ===== */
   var TEXT_SIZES = [['90', 'textsize.smaller'], ['100', 'textsize.default'], ['112.5', 'textsize.larger'], ['125', 'textsize.largest']];   // [value, strings key]
   function syncSizeRadios(v) {   // the text-size segment on the About page
@@ -228,7 +232,15 @@
       }).join('') + '</div>' +
         '<p class="text-size-panel__title">' + esc(t('theme.title')) + '</p><div class="seg">' + ['auto', 'light', 'dark'].map(function (m) {
         return '<label><input type="radio" name="panelTheme" value="' + m + '"' + (th === m ? ' checked' : '') + '><span>' + esc(t('theme.' + m)) + '</span></label>';
-      }).join('') + '</div>' + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
+      }).join('') + '</div>' + secNavSeg() + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
+    }
+    /* Section list (study guides): beside the text on wide landscape screens, or the drop-down bar. Offered only where the choice applies. */
+    function secNavSeg() {
+      if (!window.matchMedia || !window.matchMedia('(min-width:1100px) and (orientation:landscape),(min-width:1280px)').matches) return '';
+      var sn = store.get('secNav', 'side') === 'bar' ? 'bar' : 'side';
+      return '<p class="text-size-panel__title">' + esc(t('secnav.title')) + '</p><div class="seg">' + ['side', 'bar'].map(function (m) {
+        return '<label><input type="radio" name="secNav" value="' + m + '"' + (sn === m ? ' checked' : '') + '><span>' + esc(t('secnav.' + m)) + '</span></label>';
+      }).join('') + '</div>';
     }
     function open() { build(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); var f = panel.querySelector('input:checked'); if (f) f.focus(); }
     function close() { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
@@ -238,6 +250,7 @@
     panel.addEventListener('change', function (e) {
       if (e.target.name === 'skin' && window.Skins) Skins.set(e.target.value);
       if (e.target.name === 'panelTheme') setTheme(e.target.value);
+      if (e.target.name === 'secNav') { if (e.target.value === 'bar') store.set('secNav', 'bar'); else store.del('secNav'); applySecNav(); route({ keepScroll: true }); }
       if (e.target.name === 'textSize') { store.set('textSize', e.target.value); applyTextSize(e.target.value); syncSizeRadios(e.target.value); }
     });
     document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
@@ -1257,10 +1270,10 @@
     var toc = '<li><a href="#/learn/' + c.id + '/high-yield" data-toc="high-yield">High-yield</a></li>' +
       guide.sections.map(function (sec) {
         var marked = prog.bookmarks[c.id + ':' + sec.id] ? 'marked' : '';
-        return '<li><a href="#/learn/' + c.id + '/' + sec.id + '" data-toc="' + sec.id + '" class="' + marked + '">' + esc(sec.title) + '</a></li>';
+        return '<li><a href="#/learn/' + c.id + '/' + sec.id + '" data-toc="' + esc(sec.id) + '" class="' + marked + '">' + esc(sec.title) + '</a></li>';
       }).join('') +
       '<li><a href="#/learn/' + c.id + '/deeper" data-toc="deeper">Go deeper in the book</a></li>';
-    var wide = window.matchMedia('(min-width: 1241px)').matches;
+    var tocLinks = '<p class="small"><a href="#/bookmarks">All bookmarks</a></p>';
     var hyHtml = '<section class="hy guide-sec" id="sec-high-yield" aria-labelledby="hy-h"><h2 id="hy-h">High-yield</h2>' +
       '<div class="hy-block"><h3>Must know</h3><ul>' + hy.mustKnow.map(function (x) { return '<li>' + richG(x) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="hy-block"><h3>Common pitfalls</h3><ul class="hy-pitfalls">' + hy.pitfalls.map(function (x) { return '<li>' + richG(x) + '</li>'; }).join('') + '</ul></div>' +
@@ -1280,12 +1293,53 @@
     var deeper = '<section class="guide-sec deeper" id="sec-deeper"><h2>Go deeper in the book</h2><p class="muted">This guide is a companion to Shea’s chapter, not a replacement for it.</p><ul>' +
       guide.deeper.map(function (d) { return '<li><strong>' + esc(d.title) + '.</strong> ' + richG(d.text) + '</li>'; }).join('') + '</ul></section>';
     return '<div class="wrap page">' + top +
+      '<div class="jump no-print"><details><summary><span class="jump__l">' + esc(t('jump.title')) + '</span><span class="jump__cur" data-jump-cur></span></summary>' +
+        '<nav class="jumpnav" aria-label="' + esc(t('jump.title')) + '"><ol>' + toc + '</ol>' + tocLinks + '</nav></details></div>' +
       '<div class="guide-grid">' +
-        '<div class="guide-side"><details class="toc"' + (wide ? ' open' : '') + '><summary>Contents</summary><ol>' + toc + '</ol>' +
-          '<p class="small"><a href="#/bookmarks">All bookmarks</a></p></details></div>' +
+        '<nav class="guide-side toc no-print" aria-label="' + esc(t('jump.contents')) + '"><p class="toc__title">' + esc(t('jump.contents')) + '</p><ol>' + toc + '</ol>' + tocLinks + '</nav>' +
         '<article class="guide-main"><p class="guide-intro">' + richG(guide.intro) + '</p>' + hyHtml + secs + deeper + pager + '</article>' +
       '</div></div>';
   };
+
+  /* Section list: scroll-spy marks the section being read (.is-current), and a click scrolls to it even when the hash is unchanged. */
+  var spy = null;
+  function stopSpy() { if (spy) { spy.disconnect(); spy = null; } }
+  AFTER.learn = function (arg, sub) {
+    stopSpy();
+    var secs = main.querySelectorAll('.guide-main > .guide-sec'), cur = main.querySelector('[data-jump-cur]'), jb = main.querySelector('.jump');
+    if (!secs.length) return;
+    function mark(id) {
+      var links = main.querySelectorAll('[data-toc]'), idx = 0, i;
+      for (i = 0; i < links.length; i++) {
+        var on = links[i].getAttribute('data-toc') === id;
+        links[i].classList.toggle('is-current', on);
+        if (on) {
+          links[i].setAttribute('aria-current', 'true');
+          var nav = links[i].closest('.guide-side');
+          if (nav) { if (nav.scrollHeight > nav.clientHeight) nav.scrollTop = Math.max(0, links[i].offsetTop - nav.clientHeight / 2); }
+        } else links[i].removeAttribute('aria-current');
+      }
+      var all = main.querySelectorAll('.jump [data-toc]');
+      for (i = 0; i < all.length; i++) if (all[i].getAttribute('data-toc') === id) idx = i;
+      if (cur) cur.textContent = (idx + 1) + ' of ' + secs.length;
+    }
+    if ('IntersectionObserver' in window) {
+      var off = headerH() + (jb && jb.offsetHeight ? jb.offsetHeight : 0) + 12;
+      spy = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id.replace(/^sec-/, '')); }); }, { rootMargin: '-' + off + 'px 0px -60% 0px' });
+      for (var i = 0; i < secs.length; i++) spy.observe(secs[i]);
+    }
+    mark(sub && document.getElementById('sec-' + sub) ? sub : secs[0].id.replace(/^sec-/, ''));
+  };
+  window.addEventListener('hashchange', stopSpy);
+  main.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-toc]') : null;
+    if (!a) return;
+    if (a.getAttribute('href') === location.hash) {   // same hash: no route change, so scroll here
+      var tg = document.getElementById('sec-' + a.getAttribute('data-toc'));
+      if (tg) { e.preventDefault(); tg.scrollIntoView({ block: 'start' }); }
+    }
+    var d = a.closest('details'); if (d) d.removeAttribute('open');
+  });
 
   /* Bookmarks */
   TITLES.bookmarks = 'Bookmarks';
@@ -1700,8 +1754,8 @@
       var on = !!prog.bookmarks[bkey];
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
       el.querySelector('.bm-label').textContent = on ? 'Bookmarked' : 'Bookmark';
-      var tocItem = document.querySelector('[data-toc="' + el.getAttribute('data-sec') + '"]');
-      if (tocItem) tocItem.classList.toggle('marked', on);
+      var tocItems = document.querySelectorAll('[data-toc="' + el.getAttribute('data-sec') + '"]');
+      for (var ti = 0; ti < tocItems.length; ti++) tocItems[ti].classList.toggle('marked', on);
       return;
     }
     if (a === 'unbookmark') { delete prog.bookmarks[el.getAttribute('data-key')]; saveProg(); paint(VIEWS.bookmarks()); return; }
