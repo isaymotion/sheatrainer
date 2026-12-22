@@ -6,6 +6,14 @@
    For every release: add an entry here, then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '11.7.1',
+    date: '2026-12-23',
+    title: 'Clear top bar on iPhone',
+    items: [
+      { type: 'correction', text: 'On newer iPhones the top bar could look blurred when the app was opened from the Home Screen. It now stays clear of the blurred area.' }
+    ]
+  },
+  {
     version: '11.7.0',
     date: '2026-12-18',
     title: 'Section list beside the text',
