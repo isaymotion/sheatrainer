@@ -14,6 +14,15 @@ window.APP_CHANGELOG = [
     ]
   },
   {
+    version: '11.7.2',
+    date: '2026-12-24',
+    title: 'Readable Tagalog button',
+    items: [
+      { type: 'correction', text: 'After you turned on Sa Tagalog or Sagot sa Tagalog, or chose a chapter, the words on the button could disappear until you tapped elsewhere. They now stay readable.' },
+      { type: 'correction', text: 'The About page now says that the study guides for Chapters 1 to 18 are complete.' }
+    ]
+  },
+  {
     version: '11.7.1',
     date: '2026-12-23',
     title: 'Clear top bar on iPhone',
