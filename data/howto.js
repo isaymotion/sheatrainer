@@ -49,6 +49,19 @@ window.HOWTO = {
       ]
     },
     {
+      id: 'listen', title: 'Listen to a chapter', summary: 'Hear the study guides read aloud',
+      body: [
+        'Tap **Listen** at the top of any study guide. A small player opens at the bottom, and keeps going while you look at other pages. The small speaker beside a section title starts from that section.',
+        'In the player you can pause, go back a little, or skip to the next section. Tap the section name to choose another section. Tables are not read out; the voice tells you to look at the screen.',
+        'To change the voice or speed, tap **Voice** in the player, or open the menu and tap **Read-aloud voice**. **Device voice** works offline. **Isabella** sounds more natural but needs internet, about 1 MB for each section.',
+        { note: 'If a section is not recorded, or was updated after it was recorded, the device voice reads it.' }
+      ],
+      tour: [
+        { optional: true, at: '#/learn/ch1', target: '.listen-btn', title: 'Listen to the chapter', text: 'Reads this study guide aloud, section by section.' },
+        { optional: true, at: '#/learn/ch1', target: '.g-listen', title: 'Start from one section', text: 'The small speaker beside a title starts reading from there.' }
+      ]
+    },
+    {
       id: 'cards', title: 'Learn the terms', summary: 'Flashcards and technique drills',
       body: [
         '**Flashcards** cover Shea’s vocabulary. Tap a card to see the definition, then rate yourself: **Again**, **Good** or **Easy**. Cards you know well come back less often.',

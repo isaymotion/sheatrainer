@@ -6,6 +6,15 @@
    For every release: add an entry here, then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '11.9.0',
+    date: '2026-12-25',
+    title: 'Listen to the study guides',
+    items: [
+      { type: 'feature', text: 'Tap Listen at the top of a study guide to hear the chapter, high-yield points included. The small speaker beside a section title starts from that section. The player at the bottom can pause, go back a little and skip between sections, and it keeps reading while you look at other pages.', href: '#/learn/ch1' },
+      { type: 'feature', text: 'Two voices: your device\u2019s own voice, which works offline, or Isabella, a natural British voice that needs internet. Choose in the menu under Read-aloud voice, which also shows the chapters Isabella has recorded. Other chapters use the device voice.' }
+    ]
+  },
+  {
     version: '11.8.0',
     date: '2026-12-24',
     title: 'How to Use, with a guided tour',

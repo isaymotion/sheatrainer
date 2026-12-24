@@ -7,6 +7,7 @@ A practice space for psychiatry residents learning to interview patients sensiti
 ## Features
 
 - **Study guides** for all 18 chapters, with a high-yield box, glossary terms you can tap for a definition, section bookmarks, and links into practice. Written in our own words as a companion to the book.
+- **Listen** (study guides): reads the chapter aloud, section by section; the speaker beside a section title starts there. The player lives in the shared repo [isabella-voice](https://github.com/isaymotion/isabella-voice) and the Isabella clips in [isabella-voice-shea](https://github.com/isaymotion/isabella-voice-shea); `js/listen.js` only turns this app's content into text. The device voice is the default. Isabella is opt-in (menu > Read-aloud voice) and streams from the internet. After changing guide wording, or the wording rules in `js/listen.js`, re-record that chapter (isabella-voice-shea > Actions > Record clips); until then the device voice reads the changed sections.
 - **Quick review** per chapter: key ideas, a pocket card of pearls, and vocabulary.
 - **Response practice**: 87 composed clinical moments, each with three replies explained (best, workable, likely to backfire). A **Sagot sa Tagalog** switch shows the patient's line and the options in Filipino (Chapters 1, 3, 5 and 9 so far), English underneath.
 - **Chapter quizzes**: 108 questions, best score saved per chapter.
@@ -30,6 +31,7 @@ README.md
 index.html              App shell (top bar, sidebar menu, footer, bottom tabs) and the script list
 css/app.css             Styles (light and dark themes, Shea's screens)
 js/app.js               Router, menu, search, theme, backup, and all Shea screens
+js/listen.js            Read aloud: the study-guide text for the shared player
 data/app-meta.js        App name, version, attribution (window.APP_META), menu links (window.APP_LINKS)
 data/changelog.js       What's new entries (window.APP_CHANGELOG)
 data/hospital.js        Hospital, program, posts and year levels (window.HOSPITAL), shared across apps

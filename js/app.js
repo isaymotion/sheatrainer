@@ -233,7 +233,7 @@
       }).join('') + '</div>' +
         '<p class="text-size-panel__title">' + esc(t('theme.title')) + '</p><div class="seg">' + ['auto', 'light', 'dark'].map(function (m) {
         return '<label><input type="radio" name="panelTheme" value="' + m + '"' + (th === m ? ' checked' : '') + '><span>' + esc(t('theme.' + m)) + '</span></label>';
-      }).join('') + '</div>' + secNavSeg() + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
+      }).join('') + '</div>' + secNavSeg() + (window.IsabellaVoice ? '<p class="text-size-panel__title">' + esc(t('more.voice')) + '</p><button type="button" class="btn listen-set" data-more="voice" data-close-panel>' + esc(t('textsize.voiceBtn')) + '</button><p class="text-size-panel__note">' + esc(t('textsize.voiceNote')) + '</p>' : '') + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
     }
     /* Section list (study guides): beside the text on wide landscape screens, or the drop-down bar. Offered only where the choice applies. */
     function secNavSeg() {
@@ -611,6 +611,7 @@
     }
     html += '<div class="nav-group nav-group--more"><ul>' +
       '<li><button type="button" class="nav-item" data-more="display"><span class="nav-item__aa" aria-hidden="true">A<small>A</small></span><span>' + esc(t('more.display')) + '</span></button></li>' +
+      (window.IsabellaVoice ? '<li><button type="button" class="nav-item" data-more="voice"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z M15 9a4.2 4.2 0 0 1 0 6 M17.6 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.voice')) + '</span></button></li>' : '') +
       '<li><button type="button" class="nav-item" data-more="backup"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.backup')) + '</span></button></li>' +
       '</ul></div>';
     document.getElementById('sidenav-body').innerHTML = html;
@@ -1251,7 +1252,7 @@
     var prev = chapterByNum(c.num - 1), next = chapterByNum(c.num + 1);
     var top = '<p class="crumb"><a href="#/learn">Chapters</a> / Part ' + esc(c._part.numeral) + ', Chapter ' + c.num + '</p>' +
       head(esc(c.title), esc(c.summary),
-        guide ? '<nav class="seg seg--links" aria-label="Chapter view"><a href="#/learn/' + c.id + '"' + (mode === 'guide' ? ' aria-current="page"' : '') + '>Study guide</a><a href="#/learn/' + c.id + '/review"' + (mode === 'review' ? ' aria-current="page"' : '') + '>Quick review</a></nav>' : '');
+        guide ? '<div class="ch-tools"><nav class="seg seg--links" aria-label="Chapter view"><a href="#/learn/' + c.id + '"' + (mode === 'guide' ? ' aria-current="page"' : '') + '>Study guide</a><a href="#/learn/' + c.id + '/review"' + (mode === 'review' ? ' aria-current="page"' : '') + '>Quick review</a></nav>' + (mode === 'guide' && window.SheaListen ? SheaListen.button(c.id) : '') + '</div>' : '');
     var pager = '<div class="hrow pager">' + (prev ? '<a class="btn" href="#/learn/' + prev.id + '">Chapter ' + prev.num + ': ' + esc(prev.title) + '</a>' : '') + '<span class="spacer"></span>' +
       (next ? '<a class="btn" href="#/learn/' + next.id + '">Chapter ' + next.num + ': ' + esc(next.title) + '</a>' : '') + '</div>';
 
@@ -1269,6 +1270,7 @@
           '<a class="btn" href="#/cards/' + c.id + '">Flashcards</a>' + simLinks + '</div></aside></div></div>';
     }
 
+    var listenFrom = function (secId) { return window.SheaListen ? SheaListen.from(c.id, secId) : ''; };
     var hy = guide.highYield;
     var toc = '<li><a href="#/learn/' + c.id + '/high-yield" data-toc="high-yield">High-yield</a></li>' +
       guide.sections.map(function (sec) {
@@ -1277,7 +1279,7 @@
       }).join('') +
       '<li><a href="#/learn/' + c.id + '/deeper" data-toc="deeper">Go deeper in the book</a></li>';
     var tocLinks = '<p class="small"><a href="#/bookmarks">All bookmarks</a></p>';
-    var hyHtml = '<section class="hy guide-sec" id="sec-high-yield" aria-labelledby="hy-h"><h2 id="hy-h">High-yield</h2>' +
+    var hyHtml = '<section class="hy guide-sec" id="sec-high-yield" aria-labelledby="hy-h"><div class="sec-head"><h2 id="hy-h">High-yield</h2>' + listenFrom('high-yield') + '</div>' +
       '<div class="hy-block"><h3>Must know</h3><ul>' + hy.mustKnow.map(function (x) { return '<li>' + richG(x) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="hy-block"><h3>Common pitfalls</h3><ul class="hy-pitfalls">' + hy.pitfalls.map(function (x) { return '<li>' + richG(x) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="hy-block"><h3>Words to use</h3><dl class="hy-phrases">' + hy.phrases.map(function (x) { return '<dt>“' + esc(x.say) + '”</dt><dd>' + richG(x.when) + '</dd>'; }).join('') + '</dl></div></section>';
@@ -1285,15 +1287,15 @@
       var key = c.id + ':' + sec.id, on = !!prog.bookmarks[key];
       var links = (sec.practice || []).map(function (l) { return '<a class="filter" href="' + guideLinkHref(l) + '">' + esc(l.label) + '</a>'; }).join('');
       return '<section class="guide-sec" id="sec-' + sec.id + '" aria-labelledby="h-' + sec.id + '">' +
-        '<div class="sec-head"><h2 id="h-' + sec.id + '">' + esc(sec.title) + '</h2><button type="button" class="bm" data-action="bookmark" data-key="' + key + '" data-ch="' + c.id + '" data-sec="' + sec.id + '" data-title="' + esc(sec.title) + '" aria-pressed="' + on + '">' +
-          BOOKMARK_ICON + '<span class="bm-label">' + (on ? 'Bookmarked' : 'Bookmark') + '</span></button></div>' +
+        '<div class="sec-head"><h2 id="h-' + sec.id + '">' + esc(sec.title) + '</h2><div class="sec-tools">' + listenFrom(sec.id) + '<button type="button" class="bm" data-action="bookmark" data-key="' + key + '" data-ch="' + c.id + '" data-sec="' + sec.id + '" data-title="' + esc(sec.title) + '" aria-pressed="' + on + '">' +
+          BOOKMARK_ICON + '<span class="bm-label">' + (on ? 'Bookmarked' : 'Bookmark') + '</span></button></div></div>' +
         (sec.lede ? '<p class="sec-lede">' + richG(sec.lede) + '</p>' : '') +
         sec.blocks.map(renderBlock).join('') +
         (links ? '<div class="practice-links"><span class="small muted">Practice this</span><div class="filters">' + links + '</div></div>' : '') +
         tagalogCard(c.id, sec.id) +
         '</section>';
     }).join('');
-    var deeper = '<section class="guide-sec deeper" id="sec-deeper"><h2>Go deeper in the book</h2><p class="muted">This guide is a companion to Shea’s chapter, not a replacement for it.</p><ul>' +
+    var deeper = '<section class="guide-sec deeper" id="sec-deeper"><div class="sec-head"><h2>Go deeper in the book</h2>' + listenFrom('deeper') + '</div><p class="muted">This guide is a companion to Shea’s chapter, not a replacement for it.</p><ul>' +
       guide.deeper.map(function (d) { return '<li><strong>' + esc(d.title) + '.</strong> ' + richG(d.text) + '</li>'; }).join('') + '</ul></section>';
     return '<div class="wrap page">' + top +
       '<div class="jump no-print"><details><summary><span class="jump__l">' + esc(t('jump.title')) + '</span><span class="jump__cur" data-jump-cur></span></summary>' +
@@ -2126,6 +2128,7 @@
   window.__sheaBackup = { collect: bkCollect };   // read-only hook for QA scripts
 
   /* ===== Start ===== */
+  if (window.SheaListen) SheaListen.init({ get: store.get, set: store.set, track: function (id) { return SheaListen.track(chapterById(id), guideFor(id)); } });   // read aloud (js/listen.js)
   buildNavList();
   applyStatic();
   route();

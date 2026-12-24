@@ -386,6 +386,18 @@ body.tabbar-hidden .jump:not(:focus-within):not(:has(details[open])){transform:t
 .guide-sec{padding-top:32px;margin-top:32px;border-top:1px solid var(--rule)}
 .guide-sec h2{margin:0}
 .sec-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.sec-tools{display:flex;align-items:center;gap:6px;flex:none}
+/* Listen (js/listen.js; the player bar brings its own styles) */
+.ch-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.ch-tools .seg{margin:0}
+.listen-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.listen-btn svg{flex:none}
+.listen-set{min-height:44px}
+.g-listen{flex:none;width:44px;height:44px;margin:-6px 0;border:0;border-radius:50%;background:none;color:var(--ink-3);cursor:pointer;display:grid;place-items:center}
+.g-listen:hover{background:var(--tint);color:var(--ink)}
+.g-listen:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.is-speaking{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:-8px 0 0 color-mix(in srgb,var(--accent) 14%,transparent),8px 0 0 color-mix(in srgb,var(--accent) 14%,transparent);border-radius:6px}
+@media print{.listen-btn,.g-listen{display:none!important}}
 .sec-lede{color:var(--ink-2)}
 .guide-sec h4{font:700 .98rem/1.3 var(--sans);margin:0 0 6px}
 .hy{background:var(--upd-bg);border:1px solid var(--rule);border-radius:var(--r-md);padding:22px 22px 8px;margin-top:22px}
