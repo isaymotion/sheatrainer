@@ -16,6 +16,7 @@ A practice space for psychiatry residents learning to interview patients sensiti
 - **Sa Tagalog** page gathering every Filipino path in the trainer, and Sa Tagalog cards in the study guides linking to Usap Tayo.
 - **Bookmarks** and **Progress** (practice, quiz, interview, drill and flashcard progress per chapter).
 - Shared isaymotion shell: menu as a docked sidebar on desktop (with hide/show) and a drawer on phones listing every part and chapter; bottom tab bar on phones (Home, Menu, Practice, Progress); search from the top bar (press `/` or Ctrl/Cmd+K) with suggestions and a full results page at `#/search/<query>`; back and forward buttons, `Alt+Left` / `Alt+Right`, and scroll position restored on back/forward; light / dark / match-device theme; text size (Aa); English / Tagalog interface language on the About page (Tagalog interface strings are a draft); an "Other apps" group in the menu.
+- **How to Use** (menu > How to Use): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app.
 - **Backup** in the footer (and on the Progress page): export progress, bookmarks, flashcard schedule and settings to a file, import it elsewhere, and undo the last import. Backup files from v10 still import.
 - Offline support via a service worker. No accounts, no tracking: progress stays in each user's browser.
 

@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'Shea Trainer',
   short: 'Shea',
   tagline: 'Psychiatric Interviewing practice',
-  version: '11.7.1',
+  version: '11.8.0',
   repo: 'sheatrainer',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
