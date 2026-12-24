@@ -1677,7 +1677,7 @@
       '<h2>How to use it</h2><p>Start with a chapter in Learn, then practice its responses, take the quiz, and run the related simulated interview. Drills sharpen the vocabulary you will use in supervision. Revisit the simulated interviews and try different paths: the debriefs teach as much from a misstep as from a good choice.</p>' +
       '<h2>Source</h2><p>Content is drawn from study guides based on Shawn Christopher Shea, <i>Psychiatric Interviewing: The Art of Understanding</i>, 3rd edition. All patient statements, cases, and names are composed for teaching; they are not transcripts from the book. Read the book itself for the full discussion, video modules, and annotated interviews.</p>' +
       '<h2>A note on clinical use</h2><p>This is an educational tool, not clinical guidance. Confidentiality limits, mandated reporting, duty-to-protect obligations, and risk assessment procedures vary by institution and jurisdiction. Follow your supervisor and local policy.</p>' +
-      '<h2>What\'s next</h2><p>Study guides for Parts I and III are complete. Study guides for the Part II chapters (9 to 15) will be added chapter by chapter.</p>' +
+      '<h2>What\'s next</h2><p>Study guides for Parts I, II and III (Chapters 1 to 18) are complete. Part IV (Chapters 19 to 23) comes next.</p>' +
       '<p><a href="#/whats-new">What\'s new</a>: see the latest changes to the trainer.</p>' +
       '<p>' + esc(ATTRIBUTION) + '</p></div>' +
       '<h2>' + esc(t('about.settings')) + '</h2><div class="card">' +
